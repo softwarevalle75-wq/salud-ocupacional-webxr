@@ -1,6 +1,6 @@
 {
-  "version": "webvr-manos-20261126",
-  "date": "2026-11-26",
+  "version": "brazalete-20261217",
+  "date": "2026-12-17",
   "mode": "practice",
   "course": "complete",
   "scenes": 5,
@@ -9,8 +9,8 @@
   "build": {
     "result": "Succeeded",
     "errors": 0,
-    "warnings": 70,
-    "bytes": 342123135
+    "warnings": 71,
+    "bytes": 342447704
   },
   "handTracking": true
 }

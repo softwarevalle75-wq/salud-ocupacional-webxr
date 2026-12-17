@@ -1,20 +1,20 @@
 {
-  "Build/CursoWebXRHands20261126.data.unityweb": {
-    "size": 298962733,
+  "Build/CursoBrazalete20261217.data.unityweb": {
+    "size": 299223291,
     "chunks": [
-      "Build/CursoWebXRHands20261126.data.unityweb.000.2e78df9ef8a7.part",
-      "Build/CursoWebXRHands20261126.data.unityweb.001.989eaaef97eb.part",
-      "Build/CursoWebXRHands20261126.data.unityweb.002.3824badba4fc.part",
-      "Build/CursoWebXRHands20261126.data.unityweb.003.a9ecc4703fb5.part",
-      "Build/CursoWebXRHands20261126.data.unityweb.004.4567479642a4.part",
-      "Build/CursoWebXRHands20261126.data.unityweb.005.04f66b7bff49.part",
-      "Build/CursoWebXRHands20261126.data.unityweb.006.a387d2f6959e.part",
-      "Build/CursoWebXRHands20261126.data.unityweb.007.e49a0d393724.part",
-      "Build/CursoWebXRHands20261126.data.unityweb.008.b724a990c413.part",
-      "Build/CursoWebXRHands20261126.data.unityweb.009.824b1573e8a5.part",
-      "Build/CursoWebXRHands20261126.data.unityweb.010.b46b865d4172.part",
-      "Build/CursoWebXRHands20261126.data.unityweb.011.3f6504ec80ca.part"
+      "Build/CursoBrazalete20261217.data.unityweb.000.437f086016af.part",
+      "Build/CursoBrazalete20261217.data.unityweb.001.b390b12628bd.part",
+      "Build/CursoBrazalete20261217.data.unityweb.002.d199f61507ea.part",
+      "Build/CursoBrazalete20261217.data.unityweb.003.8901e18f3202.part",
+      "Build/CursoBrazalete20261217.data.unityweb.004.b76a3e68d552.part",
+      "Build/CursoBrazalete20261217.data.unityweb.005.ea7a93fc6375.part",
+      "Build/CursoBrazalete20261217.data.unityweb.006.c70f7d2d4d3c.part",
+      "Build/CursoBrazalete20261217.data.unityweb.007.3d582c4871f9.part",
+      "Build/CursoBrazalete20261217.data.unityweb.008.f77827e1a6f7.part",
+      "Build/CursoBrazalete20261217.data.unityweb.009.b79cf8262daa.part",
+      "Build/CursoBrazalete20261217.data.unityweb.010.0d13716e4614.part",
+      "Build/CursoBrazalete20261217.data.unityweb.011.1919f39ab406.part"
     ],
-    "sha256": "7771c38004b0628cfaa7316ed50fd79b1e82f3aafd31d66a2f5cf6c8943604e7"
+    "sha256": "6e840d2022dd546f62e924c8b221369a01545084e2bda18f4b6e9bb357b29084"
   }
 }

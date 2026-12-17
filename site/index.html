@@ -28,16 +28,18 @@ function beginLoading(){document.getElementById('welcome').classList.add('loadin
 function loadingProgress(p){document.getElementById('progress').value=p;status.textContent='Cargando curso · '+Math.round(p*100)+' %';if(p>=.89){document.getElementById('load-title').textContent='Preparando las escenas';document.getElementById('load-note').textContent='El porcentaje puede quedarse unos momentos cerca del 90 % mientras se preparan las escenas y los controles. Espera sin recargar la página.';}}
 function loadingFailed(message){error.textContent=String(message);document.getElementById('welcome').classList.add('load-failed');document.getElementById('welcome').setAttribute('aria-busy','false');document.getElementById('load-title').textContent='No se pudo completar la carga';document.getElementById('load-note').textContent='Revisa tu conexión y recarga la página para volver a intentarlo.';status.textContent='Carga interrumpida';}
 
+const returningToVR=location.hash==='#pc-alturas-vr';
 var unityInstance=null;let courseFrameReady=false;const canvas=document.getElementById('canvas'),status=document.getElementById('status'),error=document.getElementById('error'),vr=document.getElementById('entervr');
-function revealCourse(){if(!unityInstance||!courseFrameReady)return;requestAnimationFrame(()=>requestAnimationFrame(()=>{document.getElementById('welcome').style.display='none';document.getElementById('welcome').setAttribute('aria-busy','false');canvas.focus();updateViewport();}));}
+let pendingTravel=returningToVR;
+function revealCourse(){if(!unityInstance||!courseFrameReady||pendingTravel)return;requestAnimationFrame(()=>requestAnimationFrame(()=>{document.getElementById('welcome').style.display='none';document.getElementById('welcome').setAttribute('aria-busy','false');canvas.focus();updateViewport();}));}
 window.addEventListener('industrial-first-frame',()=>{courseFrameReady=true;revealCourse();});
 
-const config={dataUrl:'Build/CursoWebXRHands20261126.data.unityweb',frameworkUrl:'Build/CursoWebXRHands20261126.framework.js.unityweb',codeUrl:'Build/CursoWebXRHands20261126.wasm.unityweb',streamingAssetsUrl:'StreamingAssets',companyName:'UniversitariaC',productName:'Industrial PC',productVersion:'0.1',devicePixelRatio:Math.min(window.devicePixelRatio||1,(/Android|iPhone|iPad/i.test(navigator.userAgent)&&!/OculusBrowser|Quest/i.test(navigator.userAgent)||location.search.includes('touch=1'))?1.25:1.5),showBanner:(message,type)=>{if(type==='error')loadingFailed(message);}};
+const config={dataUrl:'Build/CursoBrazalete20261217.data.unityweb',frameworkUrl:'Build/CursoBrazalete20261217.framework.js.unityweb',codeUrl:'Build/CursoBrazalete20261217.wasm.unityweb',streamingAssetsUrl:'StreamingAssets',companyName:'UniversitariaC',productName:'Industrial PC',productVersion:'0.1',devicePixelRatio:Math.min(window.devicePixelRatio||1,(/Android|iPhone|iPad/i.test(navigator.userAgent)&&!/OculusBrowser|Quest/i.test(navigator.userAgent)||location.search.includes('touch=1'))?1.25:1.5),showBanner:(message,type)=>{if(type==='error')loadingFailed(message);}};
 document.addEventListener('onVRSupportedCheck',e=>{vr.disabled=!e.detail.supported;if(e.detail.supported)vr.style.display='block';});
-vr.addEventListener('click',()=>{if(unityInstance)unityInstance.Module.WebXR.toggleVR();});
+vr.addEventListener('click',()=>{if(unityInstance){unityInstance.Module.WebXR.toggleVR();vr.textContent='Entrar en VR';}});
 if(!window.isSecureContext)document.getElementById('xrhelp').textContent='Para entrar en VR desde las gafas, abre el enlace HTTPS de la prueba.';
 else if(navigator.xr)navigator.xr.isSessionSupported('immersive-vr').then(ok=>{document.getElementById('xrhelp').textContent=ok?'Quest detectado: después de cargar, pulsa Entrar en VR.':'Puedes jugar con controles de pantalla.';});
-document.getElementById('start').onclick=async()=>{if(document.getElementById('start').disabled)return;beginLoading();const start=document.getElementById('start');start.disabled=true;try{await prepareCourseFiles();}catch(e){loadingFailed(e);return;}status.textContent='Cargando el curso…';document.getElementById('progress').hidden=false;const script=document.createElement('script');script.src='Build/CursoWebXRHands20261126.loader.js';script.onerror=()=>{loadingFailed('No se pudo descargar el juego. Revisa tu conexión.');};script.onload=()=>createUnityInstance(canvas,config,loadingProgress).then(instance=>{unityInstance=instance;status.textContent='Archivos listos · iniciando el curso';document.getElementById('load-title').textContent='Encendiendo tu experiencia';document.getElementById('load-note').textContent='Estamos preparando la primera escena. La pantalla se abrirá automáticamente; no recargues la página.';revealCourse();}).catch(e=>{loadingFailed(e);});document.body.appendChild(script);};
+document.getElementById('start').onclick=async()=>{if(document.getElementById('start').disabled)return;beginLoading();const start=document.getElementById('start');start.disabled=true;try{await prepareCourseFiles();}catch(e){loadingFailed(e);return;}status.textContent='Cargando el curso…';document.getElementById('progress').hidden=false;const script=document.createElement('script');script.src='Build/CursoBrazalete20261217.loader.js';script.onerror=()=>{loadingFailed('No se pudo descargar el juego. Revisa tu conexión.');};script.onload=()=>createUnityInstance(canvas,config,loadingProgress).then(instance=>{unityInstance=instance;status.textContent='Archivos listos · iniciando el curso';document.getElementById('load-title').textContent='Encendiendo tu experiencia';document.getElementById('load-note').textContent='Estamos preparando la primera escena. La pantalla se abrirá automáticamente; no recargues la página.';revealCourse();}).catch(e=>{loadingFailed(e);});document.body.appendChild(script);};
 
 const fsButton=document.getElementById('fullscreen'), rotate=document.getElementById('rotate'),screenNote=document.getElementById('screen-note');
 let isHeadset=/OculusBrowser|Quest/i.test(navigator.userAgent),noteTimer;
@@ -45,6 +47,9 @@ const isPhone=()=>!isHeadset&&(navigator.maxTouchPoints>0&&matchMedia('(pointer:
 function notifyScreen(message){screenNote.textContent=message;clearTimeout(noteTimer);noteTimer=setTimeout(()=>screenNote.textContent='',6500);}
 function updateViewport(){
  const mobile=isPhone(),portrait=innerHeight>innerWidth,full=!!(document.fullscreenElement||document.webkitFullscreenElement);
+ // En equipos de escritorio táctiles la galería ocupa la esquina superior derecha.
+ const desktopHud=!/Android|iPhone|iPad|iPod/i.test(navigator.userAgent)&&!location.search.includes('touch=1');
+ fsButton.style.top=mobile&&desktopHud?'max(58px,calc(env(safe-area-inset-top) + 58px))':'';
  fsButton.style.display=mobile?'block':'none';rotate.style.display=mobile&&portrait?'flex':'none';
  fsButton.textContent=full?'↙':'⛶';fsButton.title=fsButton.ariaLabel=full?'Salir de pantalla completa':'Pantalla completa';fsButton.setAttribute('aria-pressed',String(full));document.getElementById('rotate-fullscreen').textContent=full?'Salir de pantalla completa':'Pantalla completa';
  if(unityInstance)unityInstance.SendMessage('OfficeBrowserBridge','SetViewportBlocked',mobile&&portrait?'1':'0');
@@ -65,5 +70,24 @@ fsButton.addEventListener('click',toggleFullscreen);document.getElementById('rot
 window.addEventListener('resize',updateViewport);document.addEventListener('fullscreenchange',updateViewport);document.addEventListener('webkitfullscreenchange',updateViewport);
 document.addEventListener('onVRSupportedCheck',e=>{if(e.detail.supported){isHeadset=true;updateViewport();}});
 updateViewport();
-async function prepareCourseFiles(){if(!('serviceWorker' in navigator))throw new Error('Este navegador no permite cargar el curso completo. Usa Chrome, Edge o el navegador de Quest mediante HTTPS.');status.textContent='Preparando los archivos del curso completo…';const registration=await navigator.serviceWorker.register('course-worker-b2f80e1e3426.js',{scope:'./',updateViaCache:'none'});const candidate=registration.installing||registration.waiting;if(candidate&&candidate.state!=='activated')await new Promise((resolve,reject)=>{candidate.addEventListener('statechange',()=>{if(candidate.state==='activated')resolve();else if(candidate.state==='redundant')reject(new Error('No se pudo preparar la descarga. Recarga e inténtalo de nuevo.'));});});await navigator.serviceWorker.ready;if(!navigator.serviceWorker.controller?.scriptURL.endsWith('/course-worker-b2f80e1e3426.js'))await new Promise((resolve,reject)=>{const check=()=>{if(navigator.serviceWorker.controller?.scriptURL.endsWith('/course-worker-b2f80e1e3426.js')){clearTimeout(timer);navigator.serviceWorker.removeEventListener('controllerchange',check);resolve();}};const timer=setTimeout(()=>{navigator.serviceWorker.removeEventListener('controllerchange',check);reject(new Error('Recarga la página para completar la preparación.'));},15000);navigator.serviceWorker.addEventListener('controllerchange',check);check();});}
+// El portal libera Fábrica antes de cargar Alturas. WebXR requiere un gesto
+// nuevo del alumno tras la recarga, aun cuando venía de una sesión inmersiva.
+if(returningToVR){
+ const finishTravel=ok=>{
+  if(!pendingTravel)return;
+  pendingTravel=false;
+  vr.textContent=ok?'Volver a VR · Alturas':'Entrar en VR';
+  revealCourse();
+  notifyScreen(ok?'Para continuar con las gafas, pulsa «Volver a VR · Alturas».':'No se pudo recuperar Alturas. Revisa tu sesión y el progreso en el menú.');
+ };
+ window.addEventListener('industrial-alturas-travel',e=>finishTravel(e.detail),{once:true});
+ window.addEventListener('industrial-first-frame',()=>{
+  if(!pendingTravel)return;
+  document.getElementById('load-title').textContent='Preparando Alturas';
+  document.getElementById('load-note').textContent='Al terminar la carga pulsa «Volver a VR · Alturas» para reanudar la experiencia.';
+  setTimeout(()=>finishTravel(false),40000);
+ },{once:true});
+ document.getElementById('start').click();
+}
+async function prepareCourseFiles(){if(!('serviceWorker' in navigator))throw new Error('Este navegador no permite cargar el curso completo. Usa Chrome, Edge o el navegador de Quest mediante HTTPS.');status.textContent='Preparando los archivos del curso completo…';const registration=await navigator.serviceWorker.register('course-worker-73a26d42edc0.js',{scope:'./',updateViaCache:'none'});const candidate=registration.installing||registration.waiting;if(candidate&&candidate.state!=='activated')await new Promise((resolve,reject)=>{candidate.addEventListener('statechange',()=>{if(candidate.state==='activated')resolve();else if(candidate.state==='redundant')reject(new Error('No se pudo preparar la descarga. Recarga e inténtalo de nuevo.'));});});await navigator.serviceWorker.ready;if(!navigator.serviceWorker.controller?.scriptURL.endsWith('/course-worker-73a26d42edc0.js'))await new Promise((resolve,reject)=>{const check=()=>{if(navigator.serviceWorker.controller?.scriptURL.endsWith('/course-worker-73a26d42edc0.js')){clearTimeout(timer);navigator.serviceWorker.removeEventListener('controllerchange',check);resolve();}};const timer=setTimeout(()=>{navigator.serviceWorker.removeEventListener('controllerchange',check);reject(new Error('Recarga la página para completar la preparación.'));},15000);navigator.serviceWorker.addEventListener('controllerchange',check);check();});}
 </script></body></html>
